@@ -6,6 +6,8 @@
 --description "Decrypt ZFS volumes on Boot"
 --depends tpm2-tss
 --depends zfs-utils
+--pacman-optional-depends mkinitcpio
+--pacman-optional-depends dracut
 
 --after-install hooks/after_install.sh
 --config-files etc/zirconium.toml
@@ -16,4 +18,5 @@
 
 ./services/zirconium.service=/usr/lib/systemd/system/zirconium.service
 ./mkinitcpio/zirconium=/usr/lib/initcpio/install/zirconium
+./dracut/module-setup.sh=/usr/lib/dracut/modules.d/91zirconium/module-setup.sh
 ./config.toml=/etc/zirconium.toml

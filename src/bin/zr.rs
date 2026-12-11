@@ -150,12 +150,24 @@ fn main() -> Result<()> {
                             config.address,
                             key.as_bstr(),
                             iv.as_bstr(),
-                        )?;
+                        );
 
-                        match handle.with_key(&plaintext) {
-                            Ok(()) => continue,
+                        match plaintext {
+                            Ok(plaintext) => {
+                                match handle.with_key(&plaintext) {
+                                    Ok(()) => continue,
+                                    Err(e) => {
+                                        eprint!("ZFS: Failed to decrypt {}: {e}", handle.name());
+
+                                        // If we only use the TPM, do not try manual entry
+                                        if strategy == "tpm" {
+                                            continue;
+                                        }
+                                    }
+                                }
+                            }
                             Err(e) => {
-                                eprint!("Failed to decrypt {}: {e}", handle.name());
+                                eprintln!("TPM: Failed to decrypt {}: {e}", handle.name());
 
                                 // If we only use the TPM, do not try manual entry
                                 if strategy == "tpm" {
